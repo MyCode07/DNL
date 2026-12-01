@@ -1,0 +1,3 @@
+@function vh($multiplier, $fallback: 1vh) {
+    @return calc(var(--mobile-vh, #{$fallback}) * #{$multiplier});
+}

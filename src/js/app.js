@@ -18,6 +18,7 @@ import { initContactForms } from './features/contact-forms.js';
 import { initLoadMorePosts } from './features/load-more-posts.js';
 import { initCookies } from './features/cookies.js';
 import { initIosBorder } from './features/ios-border.js';
+import { initMobileVh } from './features/vh-mobile.js';
 
 let destroyCurrentApp;
 
@@ -28,6 +29,7 @@ export function initApp(root = document) {
     destroyCurrentApp?.();
     const scope = createScope();
     try {
+        scope.add(initMobileVh(root, () => ScrollTrigger.refresh()));
         const media = createMediaQueries();
         scope.add(initSmoothScroll(media));
         const menu = initMenu(root, media);
