@@ -36,7 +36,7 @@ $footer_form_id = get_localized_field('footer_form');
                 </div>
                 <div class="footer__right">
                     <p class="footer__info text-m"><?php echo $info ?></p>
-                    <p class="footer__copyright text-s">© <?php echo date('Y') ?> <?php echo $copyright ?></>
+                    <p class="footer__copyright text-s">© <?php echo date('Y') ?> <?php echo $copyright ?></p>
                     <div>
                         <?php
                         echo get_link_info($privacy, 'text-s footer__privacy');

@@ -23,7 +23,7 @@ $tabs = '<div class="projects-tabs">';
                 $_active = '_active';
                 while ($selected_projects->have_posts()) {
                     $selected_projects->the_post();
-                    $tabs .= '<button class="arrow-btn arrow-btn__gray text-m ' . $_active . '" data-tab="' . $count . '">' . get_the_title() . '</button>';
+                    $tabs .= '<button type="button" class="arrow-btn arrow-btn__gray text-m ' . $_active . '" data-tab="' . $count . '">' . get_the_title() . '</button>';
                     echo '<div data-tab-content="' . $count . '" class="' . $_active . '">';
                     get_template_part('template-parts/post-cards/project-inside-tab');
                     echo '</div>';

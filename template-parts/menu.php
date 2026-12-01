@@ -35,7 +35,7 @@ $global_btn = get_localized_field('globalnaya_knopka');
             <?php if ($menu_btn['ssylka'] && $menu_btn['ssylka']['url']):
                 echo get_link_info($menu_btn['ssylka'], 'menu-btn text-m');
             else: ?>
-                <button class="menu-btn text-m" data-open-popup="popup-<?php echo $menu_btn['popap'] ?>">
+                <button type="button" class="menu-btn text-m" data-open-popup="popup-<?php echo $menu_btn['popap'] ?>">
                     <?php echo $menu_btn['tekst'] ?>
                     <svg width="13" height="10" viewBox="0 0 13 10">
                         <use xlink:href='<?php echo esc_url(frame_asset('img/svg/icons.svg#menu-btn-arrow')); ?>' />
@@ -61,7 +61,7 @@ $global_btn = get_localized_field('globalnaya_knopka');
         if ($global_btn['ssylka'] && $global_btn['ssylka']['url']):
             echo get_link_info($global_btn['ssylka'], '_btn ' . $btn_class . ' primary-button');
         else: ?>
-            <button class="_btn <?php echo esc_attr($btn_class); ?> primary-button" data-open-popup="popup-<?php echo $global_btn['popap'] ?>">
+            <button type="button" class="_btn <?php echo esc_attr($btn_class); ?> primary-button" data-open-popup="popup-<?php echo $global_btn['popap'] ?>">
                 <?php echo $global_btn['tekst'] ?>
             </button>
         <?php endif; ?>
