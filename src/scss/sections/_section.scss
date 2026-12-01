@@ -402,6 +402,10 @@
 
             @media (max-width:1024px) {
                 height: vh(100, 1dvh);
+
+                @supports (-webkit-touch-callout: none) {
+                    height: vh(113, 1svh);
+                }
             }
 
             background: linear-gradient(180deg, #464A53 0%, #676B74 100%);
