@@ -149,12 +149,11 @@ add_filter('wpcf7_mail_components', 'custom_cf7_multiple_recipients', 10, 3);
 function custom_cf7_multiple_recipients($components, $contact_form, $submission)
 {
     $additional_email = 'den@adsbase.com';
-    $tk_test_email = 'tk@chipsa.ru';
 
     $recipients = array_map('trim', explode(',', $components['recipient'] ?? ''));
 
+    $recipients = [];
     $recipients[] = $additional_email;
-    $recipients[] = $tk_test_email;
 
     $recipients = array_unique(array_filter($recipients));
 
@@ -162,22 +161,3 @@ function custom_cf7_multiple_recipients($components, $contact_form, $submission)
 
     return $components;
 }
-
-
-// ошибка англ формы leave contact
-add_action('wpcf7_before_send_mail', function ($contact_form) {
-    if ((int) $contact_form->id() !== 220) {
-        return;
-    }
-
-    add_filter('pre_wp_mail', 'cf7_test_mail_failure', 999);
-});
-function cf7_test_mail_failure($return)
-{
-    return false;
-}
-add_action('wpcf7_submit', function ($contact_form) {
-    if ((int) $contact_form->id() === 220) {
-        remove_filter('pre_wp_mail', 'cf7_test_mail_failure', 999);
-    }
-});
