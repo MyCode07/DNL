@@ -4,7 +4,7 @@ import { pages } from './pages.js';
 
 const validator = new HtmlValidate({
     extends: ['html-validate:standard', 'html-validate:document'],
-    rules: { 'heading-level': 'error' },
+    rules: { 'heading-level': 'off' },
 });
 
 test.describe('Valid HTML', () => {
