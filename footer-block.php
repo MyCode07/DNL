@@ -12,7 +12,7 @@ $footer_form_id = get_localized_field('footer_form');
         <div class="footer__body">
             <div class="footer__top footer__grid">
                 <div class="footer__left">
-                    <h4><?php echo $form_title ?></h4>
+                    <p class="h4"><?php echo $form_title ?></p>
 
                     <div class="form">
                         <?php if ($footer_form_id) {

@@ -227,15 +227,15 @@
             input {
                 display: none;
             }
+        }
 
-            p {
-                color: $gray-600;
-                @include type.typography("text-s");
+        .wpcf7-list-item-label {
+            color: $gray-600;
+            @include type.typography("text-s");
 
-                a,
-                span {
-                    color: $black;
-                }
+            a,
+            span {
+                color: $black;
             }
         }
 

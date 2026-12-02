@@ -28,7 +28,7 @@ $list = $ceo['spisok'];
                 <div class="glass__grid">
                     <?php foreach ($list as $item): ?>
                         <div class="glass__grid-item">
-                            <h4><?php echo $item['zagolovok'] ?></h4>
+                            <span class="h4"><?php echo $item['zagolovok'] ?></span>
                             <p class="big-nums"><?php echo $item['tekst'] ?></p>
                         </div>
                     <?php endforeach; ?>

@@ -569,6 +569,13 @@ picture {
     }
 }
 
+.visually-hidden {
+    display: none;
+    visibility: hidden;
+    position: absolute;
+    opacity: 0;
+}
+
 .breadcrumbs {
     margin-bottom: 16rem;
     padding-top: 4rem;

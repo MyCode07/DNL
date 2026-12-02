@@ -43,9 +43,9 @@ $global_btn = get_localized_field('globalnaya_knopka');
                 </button>
             <?php endif; ?>
 
-            <div class="lang menu-line">
+            <ul class="lang menu-line">
                 <?php pll_the_languages(); ?>
-            </div>
+            </ul>
             <div class="menu-soc">
                 <span class="label-m" style="display: none;"><?php echo $menu_social ?></span>
                 <div class="_social _social-border">
