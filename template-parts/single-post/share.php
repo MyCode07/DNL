@@ -2,6 +2,9 @@
 $current_url   = urlencode(get_permalink());
 $current_title = urlencode(get_the_title());
 $raw_url       = get_permalink();
+$copy_link_label = function_exists('pll_current_language') && pll_current_language('slug') === 'en'
+    ? 'Copy link'
+    : 'Скопировать ссылку';
 
 // Ссылки для соцсетей
 $share_links = [
@@ -39,7 +42,7 @@ $share_links = [
                 <use xlink:href='<?php echo esc_url(frame_asset('img/svg/icons.svg#telegram')); ?>' />
             </svg>
         </a>
-        <button class="copy-url" type="button" data-url="<?php echo esc_url(get_permalink()); ?>">
+        <button class="copy-url" type="button" data-url="<?php echo esc_url(get_permalink()); ?>" aria-label="<?php echo esc_attr($copy_link_label); ?>">
             <svg width="20" height="20" viewBox="0 0 20 20">
                 <use xlink:href='<?php echo esc_url(frame_asset('img/svg/icons.svg#copy')); ?>' />
             </svg>
