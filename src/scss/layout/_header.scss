@@ -1,5 +1,24 @@
 @use "../abstracts/variables" as *;
 @use "../abstracts/compact-menu";
+
+$mobile-dark-menu: #0f0f0f;
+
+@media (max-width:1024px) {
+    html:has(.header .menu._open) {
+        background-color: $mobile-dark-menu;
+        color-scheme: dark;
+
+        &:has(.header:is(.dark, .dark-static) .menu._open) {
+            background-color: $gray-100;
+            color-scheme: light;
+        }
+
+        body > .wrapper > :not(.header) {
+            visibility: hidden;
+        }
+    }
+}
+
 @media (1440px < width < 1780px) {
     .header {
         .header__body {
@@ -212,8 +231,8 @@
 
     @media (max-width:1024px) {
         &:not(.dark, .dark-static) .menu._open .menu-surface {
-            background-color: $white-06;
-            backdrop-filter: blur(7rem);
+            background-color: $mobile-dark-menu;
+            backdrop-filter: none;
             color: $white;
 
             .menu-toggle {

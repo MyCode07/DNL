@@ -1285,6 +1285,8 @@
 
 .error-404 {
     position: relative;
+    isolation: isolate;
+    background-color: $black;
 
     .img {
         position: absolute;
@@ -1307,7 +1309,8 @@
 
     // .error-404__body
     .section__body {
-        height: 100vh;
+        min-height: 100vh;
+        min-height: 100svh;
         padding-bottom: 11rem;
         display: flex;
         flex-direction: column;

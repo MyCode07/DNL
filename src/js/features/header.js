@@ -1,5 +1,29 @@
 import { createScope } from '../core/lifecycle.js';
 
+/** Older iPhone Safari reads theme-color for the background behind the status bar. */
+function watchBrowserTheme(root, header, scope) {
+    const view = root.defaultView;
+    const themeColor = root.querySelector('meta[name="theme-color"]');
+    if (!themeColor || !/\biPhone\b/.test(view?.navigator.userAgent)) return;
+
+    const originalColor = themeColor.content;
+    const sync = () => {
+        const { backgroundColor } = view.getComputedStyle(root.documentElement);
+        if (themeColor.content !== backgroundColor) themeColor.content = backgroundColor;
+    };
+    const observer = new view.MutationObserver(sync);
+    for (const element of [header, ...root.querySelectorAll('.menu, #popups-wrap > .popup')]) {
+        observer.observe(element, { attributeFilter: ['class', 'open'] });
+    }
+
+    sync();
+    scope.on(view, 'resize', sync);
+    scope.add(() => {
+        observer.disconnect();
+        themeColor.content = originalColor;
+    });
+}
+
 /** Batch geometry reads once per frame instead of on every scroll event. */
 export function initHeader(root, menu) {
     const header = root.querySelector('.header');
@@ -79,6 +103,7 @@ export function initHeader(root, menu) {
     }
 
     update();
+    watchBrowserTheme(root, header, scope);
     scope.on(window, 'scroll', schedule, { passive: true });
     scope.on(window, 'resize', schedule);
     scope.add(() => {

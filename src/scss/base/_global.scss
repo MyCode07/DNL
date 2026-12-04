@@ -17,6 +17,16 @@ html {
         &:has(.menu._open) {
             overflow: clip;
         }
+
+        &:has(body.home .header:is(.hero-at-viewport-top, :not(.header-scrolled))):not(:has(.menu._open)),
+        &:has(body.error404):not(:has(.menu._open)) {
+            background-color: $black;
+            color-scheme: dark;
+        }
+
+        body.home .hero + .criteria {
+            background-color: $white;
+        }
     }
 }
 

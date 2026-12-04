@@ -14,6 +14,7 @@
     </script>
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="<?php echo is_front_page() || is_404() ? '#000000' : '#ffffff'; ?>" media="(max-width: 1024px)">
     <link rel="stylesheet" href="<?php echo esc_url(frame_asset('files/page-transition.css')); ?>">
 
     <?php wp_head(); ?>

@@ -1,6 +1,20 @@
 @use "../abstracts/variables" as *;
 $popup-slide: transform 1s cubic-bezier(.25, .25, 0, 1);
 
+// Safari can paint the area above the viewport from the page behind the dialog.
+html:has(#popups-wrap > .popup[open]._success:is(._open, ._closing)) {
+    color-scheme: dark;
+
+    &,
+    body {
+        background-color: $black;
+    }
+
+    body > .wrapper {
+        visibility: hidden;
+    }
+}
+
 #popups-wrap {
     position: relative;
 
