@@ -156,13 +156,16 @@
 
         @media (min-width:1025px) {
             max-width: 114rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0 1rem;
         }
 
         @media (max-width:1440px) {
             max-width: 97rem;
+        }
+
+        @media (max-width:767px) {
+            br {
+                display: none;
+            }
         }
     }
 
@@ -409,7 +412,6 @@
             }
 
             background: linear-gradient(180deg, #464A53 0%, #676B74 100%);
-
         }
     }
 
@@ -496,7 +498,8 @@
         &-item {
             background-color: $white-10;
 
-            h4,.h4 {
+            h4,
+            .h4 {
                 @media (max-width:767px) {
                     @include type.typography("body-text");
                 }
@@ -570,7 +573,6 @@
                 height: 2rem;
             }
         }
-
     }
 }
 
@@ -1272,6 +1274,10 @@
         }
     }
 
+    .text-box {
+        max-width: 108.8rem;
+    }
+
     .text-box,
     .section__top {
 
@@ -1279,6 +1285,14 @@
         .h1,
         .h2 {
             max-width: 108.8rem;
+
+            @media (max-width:375px) {
+                font-size: 2.8rem;
+            }
+
+            @media (max-width:360px) {
+                font-size: 2.6rem;
+            }
         }
     }
 }
@@ -1329,7 +1343,7 @@
         }
 
         @media (max-width:767px) {
-            padding-bottom: 6rem;
+            padding-bottom: 8rem;
             gap: 3rem;
         }
     }
@@ -1343,7 +1357,6 @@
             max-width: 45rem;
         }
     }
-
 }
 
 .archive {

@@ -78,7 +78,7 @@ export function initElementReveal(root) {
             const groups = new Map();
             targets.forEach((element) => {
                 let delay = 0;
-                if (element.matches('.post-item')) {
+                if (element.matches('.post-item') || element.matches('.why-item')) {
                     const group =
                         element.closest('.grid, .swiper-wrapper') || element.parentElement;
                     const index = groups.get(group) || 0;

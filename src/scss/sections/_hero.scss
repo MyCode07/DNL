@@ -197,6 +197,14 @@
     .glass__grid-item {
         @media (max-width:767px) {
             backdrop-filter: blur(0.8rem);
+
+            &:nth-child(2) {
+                order: -1;
+            }
+
+            &:nth-child(3) {
+                order: 10;
+            }
         }
     }
 }
