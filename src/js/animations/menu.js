@@ -37,6 +37,14 @@ export function createMenuAnimation(menu, { media, toggle }) {
     const originalBodyInert = body.inert;
     const originalHeroInert = heroButton?.inert;
     const context = gsap.context(() => {}, menu);
+    const root = menu.ownerDocument;
+    const toolbar = /\biPhone\b/.test(root.defaultView?.navigator.userAgent)
+        ? root.createElement('div')
+        : null;
+    if (toolbar) {
+        toolbar.className = 'safari-toolbar-edge menu-toolbar-edge';
+        toolbar.setAttribute('aria-hidden', 'true');
+    }
     let timeline;
     let small = false;
 
@@ -53,6 +61,7 @@ export function createMenuAnimation(menu, { media, toggle }) {
     function animate(open, { modeChange = false, immediate = false } = {}) {
         timeline?.kill();
         const mobile = media.mobile.matches;
+        if (mobile && open && toolbar && !toolbar.isConnected) root.body.append(toolbar);
         const compact = media.compact.matches || small;
         const reducedMotion = media.reducedMotion.matches || immediate;
         const duration = reducedMotion ? 0 : 0.8;
@@ -73,6 +82,9 @@ export function createMenuAnimation(menu, { media, toggle }) {
         context.add(() => {
             timeline = gsap.timeline({
                 defaults: { duration, ease: 'power2.out' },
+                onComplete: () => {
+                    if (!open) toolbar?.remove();
+                },
             });
             const logoDuration = reducedMotion ? 0 : 0.3;
             const logoEase = 'power1.inOut';
@@ -192,6 +204,7 @@ export function createMenuAnimation(menu, { media, toggle }) {
 
     function reset() {
         timeline?.kill();
+        toolbar?.remove();
         if (project) {
             if (media.mobile.matches) body.append(project);
             else projectParent.insertBefore(project, projectNextSibling);
@@ -224,6 +237,7 @@ export function createMenuAnimation(menu, { media, toggle }) {
         reset,
         destroy() {
             timeline?.kill();
+            toolbar?.remove();
             context.revert();
             if (project) projectParent.insertBefore(project, projectNextSibling);
             logos.forEach((logo, index) => {

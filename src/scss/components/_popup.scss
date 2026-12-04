@@ -63,6 +63,22 @@ html:has(#popups-wrap > .popup-toolbar-cover:not([hidden])):has(#popups-wrap > .
     }
 }
 
+.safari-toolbar-edge {
+    // Safari samples short fixed elements at the viewport edge for its toolbar tint.
+    position: fixed;
+    inset: auto 0 -8px;
+    height: 12px;
+    pointer-events: none;
+    background-color: inherit;
+}
+
+.menu-toolbar-edge {
+    z-index: 11;
+    background-color: $black;
+    // Screen blending with black preserves the menu and page pixels.
+    mix-blend-mode: screen;
+}
+
 .cookies {
     position: fixed;
     bottom: 4rem;

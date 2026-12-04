@@ -66,6 +66,7 @@ export function initPopups(root) {
             activePopup.classList.remove('_closing');
             if (cover && !active && !pendingCloses.size) cover.hidden = true;
             activePopup.close();
+            if (cover) activePopup.querySelector('.safari-toolbar-edge')?.remove();
             activePopup.inert = false;
             if (restoreFocus && !active && previousOpener?.isConnected) {
                 previousOpener.focus({ preventScroll: true });
@@ -83,6 +84,12 @@ export function initPopups(root) {
         popup.inert = false;
         if (!popup.open) popup.showModal();
         if (cover) {
+            if (!popup.querySelector('.safari-toolbar-edge')) {
+                const toolbar = root.createElement('div');
+                toolbar.className = 'safari-toolbar-edge';
+                toolbar.setAttribute('aria-hidden', 'true');
+                popup.append(toolbar);
+            }
             popup.classList.remove('_closing');
             cover.hidden = false;
             positionCover(popup);
