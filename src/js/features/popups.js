@@ -18,18 +18,13 @@ export function initPopups(root) {
     let opening;
     const pendingCloses = new Map();
 
-    function positionCover() {
-        const top = viewport?.offsetTop || 0;
-        const bottom = Math.max(view.innerHeight, top + (viewport?.height || 0));
-        cover.style.setProperty(
-            '--popup-viewport-top',
-            `${top - wrap.getBoundingClientRect().top}px`,
-        );
-        cover.style.setProperty('--popup-viewport-height', `${bottom - top}px`);
+    function positionCover(popup) {
+        cover.style.setProperty('--popup-viewport-top', `${-wrap.getBoundingClientRect().top}px`);
+        cover.style.setProperty('--popup-viewport-height', `${popup.offsetHeight}px`);
     }
 
     function afterClose(popup, done) {
-        const animations = panels.get(popup).getAnimations();
+        const animations = popup.getAnimations();
         if (cover) animations.push(...cover.getAnimations());
         if (!animations.length) {
             done();
@@ -60,10 +55,7 @@ export function initPopups(root) {
         if (!active) return;
         const activePopup = active;
         opening = undefined;
-        if (cover) {
-            positionCover();
-            active.classList.add('_closing');
-        }
+        if (cover) activePopup.classList.add('_closing');
         active.classList.remove('_backdrop');
         active.classList.remove('_open');
         active.inert = true;
@@ -72,10 +64,7 @@ export function initPopups(root) {
         const previousOpener = opener;
         afterClose(activePopup, () => {
             activePopup.classList.remove('_closing');
-            if (cover && !active && !pendingCloses.size) {
-                cover.hidden = true;
-                cover.classList.remove('_retry');
-            }
+            if (cover && !active && !pendingCloses.size) cover.hidden = true;
             activePopup.close();
             activePopup.inert = false;
             if (restoreFocus && !active && previousOpener?.isConnected) {
@@ -95,14 +84,12 @@ export function initPopups(root) {
         if (!popup.open) popup.showModal();
         if (cover) {
             popup.classList.remove('_closing');
-            cover.classList.remove('_retry');
             cover.hidden = false;
-            positionCover();
+            positionCover(popup);
             cover.getBoundingClientRect();
         }
         // Establish the initial position before the opening transition.
-        const panel = panels.get(popup);
-        panel.getBoundingClientRect();
+        popup.getBoundingClientRect();
         popup.classList.add('_open');
         const currentOpening = Symbol();
         opening = currentOpening;
@@ -111,7 +98,7 @@ export function initPopups(root) {
                 popup.classList.add('_backdrop');
             }
         };
-        const animations = panel.getAnimations();
+        const animations = popup.getAnimations();
         if (animations.length) {
             Promise.allSettled(animations.map((animation) => animation.finished)).then(
                 finishOpening,
@@ -125,25 +112,40 @@ export function initPopups(root) {
 
     if (cover) {
         const syncCover = () => {
-            if (!cover.hidden) positionCover();
+            const popup = active || [...pendingCloses.keys()].at(-1);
+            if (popup) positionCover(popup);
         };
         scope.on(view, 'resize', syncCover);
         scope.on(view, 'scroll', syncCover);
-        if (viewport) {
-            scope.on(viewport, 'resize', syncCover);
-            scope.on(viewport, 'scroll', syncCover);
-        }
-        scope.on(wrap, 'popup:retry', (event) => {
-            if (event.target === active && !active.querySelector('.form')) {
-                cover.classList.add('_retry');
+        if (viewport) scope.on(viewport, 'scroll', syncCover);
+
+        const themeColor = root.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+            const pageColor = themeColor.content;
+            const observer = new view.MutationObserver(() => {
+                let color = pageColor;
+                if (active?.classList.contains('_backdrop')) {
+                    color = active.classList.contains('_result') ? '#000000' : '#ffffff';
+                } else if (active || pendingCloses.size) {
+                    return;
+                }
+                if (themeColor.content !== color) themeColor.content = color;
+            });
+            for (const popup of popups) {
+                observer.observe(popup, { attributeFilter: ['class', 'open'] });
             }
-        });
+            scope.add(() => {
+                observer.disconnect();
+                themeColor.content = pageColor;
+            });
+        }
     }
 
     if (viewport && isIPhone) {
+        const insetProperty = '--popup-keyboard-inset';
         let frame;
 
-        function adjustPanelHeight() {
+        function updateKeyboardInset() {
             frame = undefined;
             if (!active?.open) return;
 
@@ -156,39 +158,27 @@ export function initPopups(root) {
                     'textarea:not([readonly]), input:not([readonly]):is([type="text"], [type="email"], [type="tel"], [type="url"], [type="search"], [type="password"], [type="number"], :not([type]))',
                 ) &&
                 field.inputMode !== 'none';
-            // Use the dialog top so the slide animation does not affect the measurement.
-            const bounds = active.getBoundingClientRect();
-            const visibleBottom = viewport.offsetTop + viewport.height;
-            // The viewport can pan past the dialog while the keyboard is still open.
-            const keyboardVisible =
-                viewport.height < bounds.height &&
-                (editing || active.classList.contains('_keyboard'));
-            active.classList.toggle('_keyboard', keyboardVisible);
-            if (editing && visibleBottom < bounds.bottom) {
-                panel.style.maxHeight = `${Math.max(0, visibleBottom - bounds.top)}px`;
-            } else {
-                panel.style.removeProperty('max-height');
-            }
+            // Leave the focused field in the same layout while Safari pans to the caret.
+            const inset = editing ? Math.max(0, active.clientHeight - viewport.height) : 0;
+            if (inset) panel.style.setProperty(insetProperty, `${inset}px`);
+            else panel.style.removeProperty(insetProperty);
         }
 
         function scheduleAdjustment() {
             if (active && frame === undefined) {
-                frame = view.requestAnimationFrame(adjustPanelHeight);
+                frame = view.requestAnimationFrame(updateKeyboardInset);
             }
         }
 
         scope.on(viewport, 'resize', scheduleAdjustment);
-        scope.on(viewport, 'scroll', scheduleAdjustment);
         scope.on(root, 'focusin', scheduleAdjustment);
         scope.on(root, 'focusout', scheduleAdjustment);
         scope.on(root, 'popup:close', (event) => {
-            event.target.classList.remove('_keyboard');
-            panels.get(event.target)?.style.removeProperty('max-height');
+            panels.get(event.target)?.style.removeProperty(insetProperty);
         });
         scope.add(() => {
             view.cancelAnimationFrame(frame);
-            active?.classList.remove('_keyboard');
-            panels.get(active)?.style.removeProperty('max-height');
+            panels.get(active)?.style.removeProperty(insetProperty);
         });
     }
 

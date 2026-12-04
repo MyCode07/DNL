@@ -1,40 +1,23 @@
 @use "../abstracts/variables" as *;
 $popup-slide: transform 1s cubic-bezier(.25, .25, 0, 1);
 
-// Match the document canvas to the dialog for Safari's browser chrome.
-html:has(#popups-wrap > .popup[open]:is(._open, ._closing)) {
+// Safari samples the canvas behind its status bar when the dialog covers the page.
+html:has(#popups-wrap > .popup-toolbar-cover:not([hidden])):has(#popups-wrap > .popup[open]._open._backdrop) {
     --popup-canvas: #{$white};
     color-scheme: light;
+    background-color: var(--popup-canvas);
 
-    &,
     body {
         background-color: var(--popup-canvas);
     }
 
-    &:has(#popups-wrap > .popup[open]._open._backdrop) body > .wrapper {
-        visibility: hidden;
-    }
-
-    // iPhone Safari can retain the toolbar tint from when the dialog opened.
-    &:has(#popups-wrap > .popup-toolbar-cover:not([hidden])) {
-        --popup-canvas: #{$black};
-        color-scheme: dark;
-
-        .popup-toolbar-cover,
-        .popup[open]._backdrop,
-        .popup[open]._backdrop::backdrop {
-            background-color: $black;
-        }
-    }
-}
-
-html:has(#popups-wrap > .popup[open]._open._result),
-html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-cover._retry)):has(#popups-wrap > .popup[open]._closing._result) {
-    --popup-canvas: #{$black};
-    color-scheme: dark;
-
     body > .wrapper {
         visibility: hidden;
+    }
+
+    &:has(#popups-wrap > .popup[open]._open._backdrop._result) {
+        --popup-canvas: #{$black};
+        color-scheme: dark;
     }
 }
 
@@ -49,8 +32,12 @@ html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-c
         transform: translateY(0);
     }
 
-    &:has(> .popup._open._result) > .popup-toolbar-cover:not(._retry),
-    &:not(:has(> .popup._open)):has(> .popup._closing._result) > .popup-toolbar-cover:not(._retry) {
+    &:has(> .popup._open._backdrop) > .popup-toolbar-cover {
+        clip-path: none;
+    }
+
+    &:has(> .popup._open._result) > .popup-toolbar-cover,
+    &:not(:has(> .popup._open)):has(> .popup._closing._result) > .popup-toolbar-cover {
         background-color: $black;
     }
 }
@@ -58,16 +45,17 @@ html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-c
 .popup-toolbar-cover {
     --toolbar-top: 120px;
     --toolbar-bottom: 100px;
+    --popup-viewport-height: 100vh;
     position: absolute;
     z-index: 16;
     inset-inline: 0;
     top: calc(var(--popup-viewport-top, 0px) - var(--toolbar-top));
-    height: calc(var(--popup-viewport-height, 100vh) + var(--toolbar-top) + var(--toolbar-bottom));
-    height: calc(max(var(--popup-viewport-height, 100vh), 100lvh) + var(--toolbar-top) + var(--toolbar-bottom));
+    height: calc(var(--popup-viewport-height) + var(--toolbar-top) + var(--toolbar-bottom));
     background-color: $white;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(100%);
+    clip-path: inset(var(--toolbar-top) 0 0);
+    transform: translateY(var(--popup-viewport-height));
     transition: $popup-slide;
 
     @media (prefers-reduced-motion: reduce) {
@@ -239,8 +227,17 @@ html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-c
     left: 0;
     inset-inline: 0;
     overflow: clip;
-    background-color: transparent;
+    background-color: $white;
     pointer-events: none;
+    transition: $popup-slide;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    &._result {
+        background-color: $black;
+    }
 
     // .popup-panel
     &-panel {
@@ -254,14 +251,16 @@ html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-c
         flex-direction: column;
         overflow-x: hidden;
         overflow-y: auto;
-        transition: $popup-slide;
+        scroll-padding-block-end: var(--popup-keyboard-inset, 0px);
+        background-color: $white;
 
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
+        &::after {
+            content: '';
+            flex: 0 0 var(--popup-keyboard-inset, 0px);
         }
     }
 
-    &:not(._open) .popup-panel {
+    &:not(._open) {
         transform: translateY(100%);
     }
 

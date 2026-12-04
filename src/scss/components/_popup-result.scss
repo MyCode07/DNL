@@ -8,6 +8,10 @@
     }
 
     &._result {
+        .popup-panel {
+            background-color: $black;
+        }
+
         .popup-body {
             padding-bottom: 0;
 
@@ -30,13 +34,6 @@
                 }
             }
         }
-    }
-}
-
-html,
-body {
-    &:has(.popup._open._result) {
-        background-color: $black;
     }
 }
 

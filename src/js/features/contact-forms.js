@@ -86,7 +86,7 @@ export function initContactForms(root) {
                     }
                     tips.filter((tip) => tip.hasAttribute('data-contact-form-error')).forEach(
                         (tip) => {
-                            tip.textContent = fieldMessage;
+                            if (tip.textContent !== fieldMessage) tip.textContent = fieldMessage;
                         },
                     );
                 } else {
@@ -134,14 +134,16 @@ export function initContactForms(root) {
             const controls = wrap
                 ? wrap.querySelectorAll('input, textarea, select, .wpcf7-form-control')
                 : [field];
-            wrap?.querySelectorAll('.wpcf7-not-valid-tip').forEach((tip) => tip.remove());
+            wrap?.querySelectorAll('.wpcf7-not-valid-tip:not([data-contact-form-error])').forEach(
+                (tip) => tip.remove(),
+            );
             controls.forEach((control) => {
                 const errorId = control.getAttribute('aria-describedby');
                 const message = errorId && root.getElementById(errorId);
                 if (message && wrapper.contains(message)) message.remove();
                 control.removeAttribute('aria-describedby');
                 control.classList.remove('wpcf7-not-valid');
-                control.setCustomValidity?.('');
+                if (control.validity?.customError) control.setCustomValidity('');
             });
         }
 
