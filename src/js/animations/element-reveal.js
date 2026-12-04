@@ -16,7 +16,7 @@ export const ELEMENT_REVEAL_TARGETS = [
     'main .ceo-quote',
     'main .why-item',
     'main .post-item',
-    'main .cta .section__body > *',
+    'main .cta .section__body > :not(.section__top)',
     'main .text-box',
     'main .single .img',
     'main .single-data__item',
