@@ -46,6 +46,8 @@ export function initPopups(root) {
 
     for (const popup of popups) {
         scope.on(popup, 'cancel', (event) => {
+            // The file picker also emits a bubbling cancel event.
+            if (event.target !== popup) return;
             event.preventDefault();
             if (active === popup) close();
         });
