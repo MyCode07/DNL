@@ -131,6 +131,8 @@ export default defineConfig(({ command }) => {
             sourcemap: false,
 
             cssMinify: true,
+            // iOS 16.0–16.3 need the traditional media query syntax.
+            cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16', 'ios16'],
 
             // Required for the independent SCSS entry; vendor CSS joins it via Sass.
             cssCodeSplit: true,
