@@ -94,7 +94,85 @@ add_filter('the_content', 'fix_all_short_words');
 // add_filter('the_title', 'fix_all_short_words');
 add_filter('get_the_excerpt', 'fix_all_short_words');
 add_filter('widget_text', 'fix_all_short_words');
-function fix_all_short_words($text)
+
+function frame_format_acf_short_words($value)
+{
+    if (!is_string($value)) return $value;
+
+    return fix_all_short_words($value, "\u{00A0}");
+}
+
+add_filter('acf/format_value/type=textarea', 'frame_format_acf_short_words');
+add_filter('acf/format_value/type=wysiwyg', 'frame_format_acf_short_words');
+
+// Apply typography only to text fields used for visitor-facing copy.
+foreach ([
+    // Shared labels and messages.
+    'field_6adca2df789c6',
+    'field_6adca2e6789c7',
+    'field_6adf2d8067e3c',
+    'field_6adca2f8789c9',
+    'field_6adf2d9f67e43',
+    'field_6adca441bcdcd',
+    'field_6adca466bcdce',
+    'field_6adca478bcdcf',
+    'field_6adf57683eb87',
+    'field_6ae88ebda3a09',
+    'field_6ae88e95a3a02',
+    'field_6ae88e95a3a03',
+    'field_6ae88edea3a0b',
+    'field_6ae88edea3a0c',
+    'field_6ae88edea3a0d',
+    'field_6adca6c453fbc',
+    'field_6adca6d653fbe',
+    'field_6adcdd6bd9321',
+    'field_6adcdd76d9322',
+    'field_6adcde344611b',
+    'field_6ade184863ff9',
+    'field_6ade185163ffa',
+    'field_6ade188e63ffb',
+    'field_6ade189b63ffc',
+    'field_6ade18eb63ffe',
+    'field_6ade18f363fff',
+    'field_6ade19d81e064',
+    'field_6ade1c16735ea',
+    // Home page.
+    'field_6adcac94de253',
+    'field_6adcac9cde254',
+    'field_6adcacefde256',
+    'field_6adcafe258b06',
+    'field_6adcafec58b07',
+    'field_6adcb157d8820',
+    'field_6adcb162d8821',
+    'field_6adcb168d8822',
+    'field_6adcb175d8824',
+    'field_6adcbe3aaa291',
+    'field_6adcc66f8670d',
+    'field_6adcc6778670e',
+    'field_6adcc6a386712',
+    'field_6adcc6a986713',
+    'field_6adcca0427a41',
+    'field_6adcca1d27a44',
+    'field_6adccc3e7acc7',
+    'field_6adccc677acc8',
+    'field_6adccc6e7acc9',
+    'field_6adccc887accb',
+    'field_6adcceffa72f6',
+    'field_6adcd0fd64fc5',
+    'field_6adcd0fd64fc6',
+    'field_6adcd0fd64fc8',
+    // Project cards and author job titles.
+    'field_6adcc1f4584af',
+    'field_6adcc1fc584b0',
+    'field_6adcc233584b4',
+    'field_6adcc238584b5',
+    'field_6ade12b8e173e',
+    'field_6afb23652c304',
+] as $field_key) {
+    add_filter('acf/format_value/key=' . $field_key, 'frame_format_acf_short_words');
+}
+
+function fix_all_short_words($text, $nonbreaking_space = '&nbsp;')
 {
     if (empty($text)) return $text;
 
@@ -117,8 +195,8 @@ function fix_all_short_words($text)
             continue;
         }
         if ($protected) continue;
-        $part = preg_replace($pattern, '$1&nbsp;', $part);
-        $part = preg_replace('/\s+([—–-])\s+/u', '&nbsp;$1 ', $part);
+        $part = preg_replace($pattern, '${1}' . $nonbreaking_space, $part);
+        $part = preg_replace('/\s+([—–-])\s+/u', $nonbreaking_space . '$1 ', $part);
     }
     unset($part);
 
