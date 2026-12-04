@@ -18,8 +18,8 @@ html {
             overflow: clip;
         }
 
-        &:has(body.home .header:is(.hero-at-viewport-top, :not(.header-scrolled))):not(:has(.menu._open)),
-        &:has(body.error404):not(:has(.menu._open)) {
+        &:has(body.home .header:is(.hero-at-viewport-top, :not(.header-scrolled))),
+        &:has(body.error404) {
             background-color: $black;
             color-scheme: dark;
         }

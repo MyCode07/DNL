@@ -1,14 +1,37 @@
 @use "../abstracts/variables" as *;
 $popup-slide: transform 1s cubic-bezier(.25, .25, 0, 1);
 
-// Safari can paint the area above the viewport from the page behind the dialog.
-html:has(#popups-wrap > .popup[open]._success:is(._open, ._closing)) {
-    color-scheme: dark;
+// Match the document canvas to the dialog for Safari's browser chrome.
+html:has(#popups-wrap > .popup[open]:is(._open, ._closing)) {
+    --popup-canvas: #{$white};
+    color-scheme: light;
 
     &,
     body {
-        background-color: $black;
+        background-color: var(--popup-canvas);
     }
+
+    &:has(#popups-wrap > .popup[open]._open._backdrop) body > .wrapper {
+        visibility: hidden;
+    }
+
+    // iPhone Safari can retain the toolbar tint from when the dialog opened.
+    &:has(#popups-wrap > .popup-toolbar-cover:not([hidden])) {
+        --popup-canvas: #{$black};
+        color-scheme: dark;
+
+        .popup-toolbar-cover,
+        .popup[open]._backdrop,
+        .popup[open]._backdrop::backdrop {
+            background-color: $black;
+        }
+    }
+}
+
+html:has(#popups-wrap > .popup[open]._open._result),
+html:not(:has(#popups-wrap > .popup[open]._open, #popups-wrap > .popup-toolbar-cover._retry)):has(#popups-wrap > .popup[open]._closing._result) {
+    --popup-canvas: #{$black};
+    color-scheme: dark;
 
     body > .wrapper {
         visibility: hidden;
