@@ -1192,21 +1192,20 @@
 }
 
 .cta {
-    isolation: isolate;
-    background-color: $black;
 
     // .cta__bg
     &__bg {
         position: absolute;
         inset: 0;
+        z-index: -2;
         pointer-events: none;
+        background-color: $black;
         overflow: clip;
     }
 
     // .cta__photo
     &__photo {
         position: absolute;
-        z-index: -1;
         --photo-width: 160%;
         --photo-offset: 0.02;
         width: var(--photo-width);
@@ -1251,11 +1250,6 @@
 
     .section__top {
         margin-bottom: 18rem;
-
-        .line {
-            position: relative;
-            z-index: -2;
-        }
 
         @media (max-width:1440px) {
             margin-bottom: 8rem;
