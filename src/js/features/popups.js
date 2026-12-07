@@ -11,6 +11,7 @@ export function initPopups(root) {
     const view = root.defaultView;
     const viewport = view?.visualViewport;
     const isIPhone = /\biPhone\b/.test(view?.navigator.userAgent);
+    const isAndroid = /\bAndroid\b/.test(view?.navigator.userAgent);
     const wrap = isIPhone ? root.getElementById('popups-wrap') : null;
     const cover = wrap?.querySelector('.popup-toolbar-cover');
     let active;
@@ -148,11 +149,11 @@ export function initPopups(root) {
         }
     }
 
-    if (viewport && isIPhone) {
-        const insetProperty = '--popup-keyboard-inset';
+    if (viewport && (isIPhone || isAndroid)) {
+        const keyboardProperty = isAndroid ? 'max-height' : '--popup-keyboard-inset';
         let frame;
 
-        function updateKeyboardInset() {
+        function updateKeyboardLayout() {
             frame = undefined;
             if (!active?.open) return;
 
@@ -165,27 +166,42 @@ export function initPopups(root) {
                     'textarea:not([readonly]), input:not([readonly]):is([type="text"], [type="email"], [type="tel"], [type="url"], [type="search"], [type="password"], [type="number"], :not([type]))',
                 ) &&
                 field.inputMode !== 'none';
+
+            if (isAndroid) {
+                const visibleBottom = Math.floor(viewport.offsetTop + viewport.height);
+                const keyboardVisible =
+                    viewport.scale === 1 && viewport.height + 1 < active.clientHeight;
+                if (keyboardVisible && (editing || panel.style.maxHeight)) {
+                    // Only the panel scrolls. Keep the dialog and its backdrop full-screen.
+                    panel.style.maxHeight = `${Math.min(active.clientHeight, visibleBottom)}px`;
+                } else {
+                    panel.style.removeProperty(keyboardProperty);
+                }
+                return;
+            }
+
             // Leave the focused field in the same layout while Safari pans to the caret.
             const inset = editing ? Math.max(0, active.clientHeight - viewport.height) : 0;
-            if (inset) panel.style.setProperty(insetProperty, `${inset}px`);
-            else panel.style.removeProperty(insetProperty);
+            if (inset) panel.style.setProperty(keyboardProperty, `${inset}px`);
+            else panel.style.removeProperty(keyboardProperty);
         }
 
         function scheduleAdjustment() {
             if (active && frame === undefined) {
-                frame = view.requestAnimationFrame(updateKeyboardInset);
+                frame = view.requestAnimationFrame(updateKeyboardLayout);
             }
         }
 
         scope.on(viewport, 'resize', scheduleAdjustment);
+        if (isAndroid) scope.on(viewport, 'scroll', scheduleAdjustment);
         scope.on(root, 'focusin', scheduleAdjustment);
         scope.on(root, 'focusout', scheduleAdjustment);
         scope.on(root, 'popup:close', (event) => {
-            panels.get(event.target)?.style.removeProperty(insetProperty);
+            panels.get(event.target)?.style.removeProperty(keyboardProperty);
         });
         scope.add(() => {
             view.cancelAnimationFrame(frame);
-            panels.get(active)?.style.removeProperty(insetProperty);
+            panels.get(active)?.style.removeProperty(keyboardProperty);
         });
     }
 
