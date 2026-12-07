@@ -71,7 +71,8 @@ export function initSliders(root, media, runtime) {
         const swiper = new Swiper(slider, {
             ...options,
             modules: [...options.modules, Mousewheel],
-            mousewheel: { enabled: true, forceToAxis: true, releaseOnEdges: true },
+            // Cancel horizontal wheel events at the edges to suppress Safari history swipes.
+            mousewheel: { enabled: true, forceToAxis: true, releaseOnEdges: false },
         });
         function updateMotion() {
             const breakpointSpeed = options.breakpoints?.[swiper.currentBreakpoint]?.speed;
