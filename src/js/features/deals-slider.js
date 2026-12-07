@@ -151,6 +151,28 @@ export function initDealsSlider(section, media, { createScope, gsap }) {
     viewport.setAttribute('aria-label', 'Этапы выбора сделок');
     if (prev) scope.on(prev, 'click', () => request(requested - 1));
     if (next) scope.on(next, 'click', () => request(requested + 1));
+    let lastWheelTime = -Infinity;
+    let wheelHandled = false;
+    scope.on(
+        viewport,
+        'wheel',
+        (event) => {
+            if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+
+            // Treat the momentum events that follow a trackpad swipe as the same gesture.
+            if (event.timeStamp - lastWheelTime > 140) wheelHandled = false;
+            lastWheelTime = event.timeStamp;
+
+            const target = requested + Math.sign(event.deltaX);
+            if (target < 0 || target >= slides.length) return;
+
+            event.preventDefault();
+            if (wheelHandled) return;
+            wheelHandled = true;
+            request(target);
+        },
+        { passive: false },
+    );
     slides.forEach((slide, index) => {
         scope.on(slide, 'click', () => {
             if (index !== active) request(index);

@@ -1,5 +1,5 @@
 import Swiper from 'swiper';
-import { A11y, Autoplay, Navigation, Pagination } from 'swiper/modules';
+import { A11y, Autoplay, Mousewheel, Navigation, Pagination } from 'swiper/modules';
 import { initDealsSlider } from './deals-slider.js';
 
 export function initSliders(root, media, runtime) {
@@ -68,7 +68,11 @@ export function initSliders(root, media, runtime) {
             };
         } else continue;
 
-        const swiper = new Swiper(slider, options);
+        const swiper = new Swiper(slider, {
+            ...options,
+            modules: [...options.modules, Mousewheel],
+            mousewheel: { enabled: true, forceToAxis: true, releaseOnEdges: true },
+        });
         function updateMotion() {
             const breakpointSpeed = options.breakpoints?.[swiper.currentBreakpoint]?.speed;
             const speed = breakpointSpeed ?? options.speed ?? swiper.originalParams.speed;
