@@ -1198,6 +1198,8 @@
 }
 
 .cta {
+    isolation: isolate;
+    background-color: $black;
 
     // .cta__bg
     &__bg {
@@ -1205,7 +1207,6 @@
         inset: 0;
         z-index: -2;
         pointer-events: none;
-        background-color: $black;
         overflow: clip;
     }
 
@@ -1256,6 +1257,11 @@
 
     .section__top {
         margin-bottom: 18rem;
+
+        .line {
+            position: relative;
+            z-index: -3;
+        }
 
         @media (max-width:1440px) {
             margin-bottom: 8rem;
