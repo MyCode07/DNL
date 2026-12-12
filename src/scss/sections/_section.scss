@@ -162,13 +162,7 @@
             max-width: 97rem;
         }
 
-        @media (max-width:767px) {
-            br {
-                display: none;
-            }
-        }
-
-        @media (max-width:425px){
+        @media (max-width:425px) {
             font-size: 2.5rem;
         }
     }
@@ -1221,6 +1215,12 @@
         left: calc((100% - var(--photo-width)) * var(--photo-offset));
         top: clamp(4rem, calc(4rem + (1920px - 100vw) * 0.2), 25rem);
 
+        @media (max-width:1780px) {
+            --photo-width: 180%;
+            --photo-offset: 0.18;
+            top: 6rem;
+        }
+
         @media (max-width:1280px) {
             --photo-width: 200%;
             --photo-offset: 0.205;
@@ -1300,7 +1300,7 @@
                 font-size: 2.8rem;
             }
 
-            @media (max-width:360px) {
+            @media (max-width:375px) {
                 font-size: 2.6rem;
             }
         }
