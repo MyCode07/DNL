@@ -1203,6 +1203,7 @@
 
     // .cta__bg
     &__bg {
+        container-type: size;
         position: absolute;
         inset: 0;
         z-index: -2;
@@ -1221,20 +1222,23 @@
         left: calc((100% - var(--photo-width)) * var(--photo-offset));
         top: clamp(4rem, calc(4rem + (1920px - 100vw) * 0.2), 25rem);
 
-        @media (max-width:1280px) {
-            --photo-width: 200%;
-            --photo-offset: 0.205;
-            top: 7rem;
+        @media (max-width:1710px) {
+            // At 1920px the visible crop is 27% of the photo width.
+            --photo-top: 4.6cqh;
+            --photo-width: max(var(--photo-min-width, 0px), (100cqh - var(--photo-top)) / 0.27);
+            top: var(--photo-top);
+            left: calc(79% - var(--photo-width) / 2);
         }
 
         @media (max-width:1024px) {
-            top: max(33rem, 15vh);
+            --photo-top: max(33rem, 15vh);
+            --photo-min-width: 200%;
         }
 
         @media (max-width:767px) {
-            --photo-width: 340%;
-            --photo-offset: 0.36;
-            top: max(46rem, 15vh);
+            --photo-top: max(46rem, 15vh);
+            --photo-min-width: 340%;
+            left: calc(83.6% - var(--photo-width) / 2);
         }
     }
 
