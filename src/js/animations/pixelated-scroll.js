@@ -9,7 +9,27 @@ const MAX_PIXEL_SIZE = {
     below767: 40,
 };
 
-function initCanvases(root, maxPixelSize) {
+function delayTowerCover(cells, photo, pixelSize) {
+    // The tip is centered on the CTA artwork, 3.4% of the image width from the top.
+    const tipX = (photo.offsetLeft + photo.offsetWidth / 2) / pixelSize;
+    const tipY = (photo.offsetTop + photo.offsetWidth * 0.034) / pixelSize;
+    const nearby = [];
+    for (const cell of cells) {
+        const dx = Math.abs(cell.column + 0.5 - tipX);
+        const dy = cell.row + 0.5 - tipY;
+        if (dx > 1.5 || dy < -0.75 || dy > 1.75) continue;
+        const atTip = dx <= 0.75 && Math.abs(dy) <= 0.75;
+        nearby.push({ cell, order: (atTip ? 1 : 0) + Math.random() });
+    }
+
+    // Scatter the surrounding squares first, then cover the tip in separate steps.
+    nearby.sort((a, b) => a.order - b.order);
+    nearby.forEach(({ cell }, index) => {
+        cell.threshold = 0.76 + (0.2 * (index + 1)) / nearby.length;
+    });
+}
+
+function initCanvases(root, maxPixelSize, above1024) {
     const cleanups = [];
     for (const element of root.querySelectorAll('[data-pixelated-scroll-transition]')) {
         const canvas = document.createElement('canvas');
@@ -18,6 +38,10 @@ function initCanvases(root, maxPixelSize) {
         canvas.setAttribute('aria-hidden', 'true');
         element.append(canvas);
         const originalHeight = element.style.height;
+        const photo =
+            above1024 && element.dataset.direction === 'up'
+                ? element.closest('.cta')?.querySelector('.cta__photo')
+                : null;
         let cells = [];
         let width = 0;
         let ratio = 1;
@@ -60,6 +84,7 @@ function initCanvases(root, maxPixelSize) {
                 const bottom = Math.round(((cell.row + 1) * canvas.height) / ROWS);
                 return { ...cell, x, y, width: right - x, height: bottom - y };
             });
+            if (photo) delayTowerCover(cells, photo, pixelSize);
             draw(progress);
             // Avoid synchronous refresh inside a ResizeObserver callback.
             cancelAnimationFrame(refreshFrame);
@@ -100,6 +125,7 @@ export function initPixelatedScroll(root) {
     media.add(
         {
             motion: '(prefers-reduced-motion: no-preference)',
+            above1024: '(width > 1024px)',
             below1280: '(width < 1280px)',
             below1024: '(width < 1024px)',
             below767: '(width < 767px)',
@@ -113,7 +139,7 @@ export function initPixelatedScroll(root) {
                   : conditions.below1280
                     ? MAX_PIXEL_SIZE.below1280
                     : MAX_PIXEL_SIZE.desktop;
-            return initCanvases(root, maxPixelSize);
+            return initCanvases(root, maxPixelSize, conditions.above1024);
         },
     );
     return () => media.revert();
