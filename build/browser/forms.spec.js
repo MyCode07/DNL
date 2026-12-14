@@ -110,11 +110,9 @@ for (const inline of [false, true]) {
         await expect.poll(() => page.evaluate(() => window.submissions)).toBe(1);
         await expect(submit).toBeDisabled();
         await page.evaluate(() => window.finishSubmission());
-        const resultPopup = page.locator(inline ? '#contact-form-result' : '#popup-1');
-        await expect(resultPopup.locator('[data-popup-result="success"]')).toBeVisible();
-        await expect(
-            resultPopup.locator('.popup-result--success .popup-result__content'),
-        ).toBeFocused();
+        const result = page.locator('[data-popup-result="success"]:visible');
+        await expect(result).toBeVisible();
+        await expect(result.locator('.popup-result__content')).toBeFocused();
     });
 }
 

@@ -1,4 +1,4 @@
-<dialog class="popup" id="contact-form-result">
+<dialog class="popup _result" id="contact-form-result">
     <div class="popup-panel">
         <div class="popup-body">
             <?php get_template_part('template-parts/popups/result'); ?>

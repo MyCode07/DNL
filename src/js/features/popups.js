@@ -76,14 +76,26 @@ export function initPopups(root) {
         opener = undefined;
     }
 
-    function open(popup, trigger) {
+    function open(popup, trigger, replace = false) {
         if (active === popup) return;
-        close({ restoreFocus: false });
+        const previous = replace && active;
+        if (previous) {
+            // Keep the cover stationary and the original opener throughout the form/result swap.
+            popup.classList.add('_open');
+        } else {
+            close({ restoreFocus: false });
+            opener = trigger;
+        }
         pendingCloses.delete(popup);
         active = popup;
-        opener = trigger;
         popup.inert = false;
         if (!popup.open) popup.showModal();
+        if (previous) {
+            previous.classList.remove('_open', '_backdrop');
+            previous.close();
+            previous.querySelector('.safari-toolbar-edge')?.remove();
+            previous.dispatchEvent(new CustomEvent('popup:close', { bubbles: true }));
+        }
         if (cover) {
             if (!popup.querySelector('.safari-toolbar-edge')) {
                 const toolbar = root.createElement('div');
@@ -207,13 +219,7 @@ export function initPopups(root) {
 
     scope.on(root, 'popup:request-open', (event) => {
         if (!popups.includes(event.target)) return;
-        open(event.target, event.detail.trigger);
-        if (event.detail.result)
-            event.target.dispatchEvent(
-                new CustomEvent('popup:result', {
-                    detail: event.detail.result,
-                }),
-            );
+        open(event.target, event.detail.trigger, event.detail.replace);
     });
     scope.on(root, 'popup:request-close', (event) => {
         if (event.target === active) close();

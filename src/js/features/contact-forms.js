@@ -113,17 +113,16 @@ export function initContactForms(root) {
                 showNewsletterResult(result);
                 return;
             }
-            if (popup) {
-                if (popup.classList.contains('_open'))
-                    popup.dispatchEvent(new CustomEvent('popup:result', { detail: result }));
-                return;
-            }
+            if (popup && !popup.classList.contains('_open')) return;
             const target = root.getElementById('contact-form-result');
             if (!target) return;
             target.dispatchEvent(
-                new CustomEvent('popup:request-open', {
-                    bubbles: true,
-                    detail: { trigger: getFormFields(form)[0] || buttons[0] || form, result, form },
+                new CustomEvent('popup:result', {
+                    detail: {
+                        trigger: getFormFields(form)[0] || buttons[0] || form,
+                        result,
+                        popup,
+                    },
                 }),
             );
         }
@@ -238,10 +237,7 @@ export function initContactForms(root) {
         });
         scope.on(wrapper, 'wpcf7statuschanged', () => queueMicrotask(update));
         scope.on(wrapper, 'wpcf7reset', update);
-        if (popup) {
-            scope.on(popup, 'popup:open', update);
-            scope.on(popup, 'popup:retry', update);
-        }
+        if (popup) scope.on(popup, 'popup:open', update);
         scope.on(root.defaultView || window, 'pageshow', update);
         update();
         scope.add(() => {
