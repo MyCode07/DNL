@@ -9,23 +9,34 @@ const MAX_PIXEL_SIZE = {
     below767: 40,
 };
 
-function delayTowerCover(cells, photo, pixelSize) {
-    // The tip is centered on the CTA artwork, 3.4% of the image width from the top.
-    const tipX = (photo.offsetLeft + photo.offsetWidth / 2) / pixelSize;
-    const tipY = (photo.offsetTop + photo.offsetWidth * 0.034) / pixelSize;
+function delayTowerCover(cells, photo, canvas, pixelSize) {
+    // The top cube spans the middle 3% of the artwork and can straddle grid lines.
+    const image = photo.getBoundingClientRect();
+    const grid = canvas.getBoundingClientRect();
+    const tipX = (image.left + image.width / 2 - grid.left) / pixelSize;
+    const tipY = (image.top + image.width * 0.034 - grid.top) / pixelSize;
+    const halfWidth = (image.width * 0.015) / pixelSize;
+    const tip = [];
     const nearby = [];
     for (const cell of cells) {
         const dx = Math.abs(cell.column + 0.5 - tipX);
         const dy = cell.row + 0.5 - tipY;
-        if (dx > 1.5 || dy < -0.75 || dy > 1.75) continue;
-        const atTip = dx <= 0.75 && Math.abs(dy) <= 0.75;
-        nearby.push({ cell, order: (atTip ? 1 : 0) + Math.random() });
+        // Keep the supporting column open so the tip never floats above a white square.
+        if (dx <= 0.5 + halfWidth && cell.row + 1 > tipY) {
+            tip.push(cell);
+        } else if (dx <= 1.5 && dy >= -0.75 && dy <= 1.75) {
+            nearby.push(cell);
+        }
     }
 
     // Scatter the surrounding squares first, then cover the tip in separate steps.
-    nearby.sort((a, b) => a.order - b.order);
-    nearby.forEach(({ cell }, index) => {
-        cell.threshold = 0.76 + (0.2 * (index + 1)) / nearby.length;
+    nearby.sort((a, b) => a.threshold - b.threshold);
+    nearby.forEach((cell, index) => {
+        cell.threshold = 0.76 + (0.12 * (index + 1)) / nearby.length;
+    });
+    tip.sort((a, b) => a.row - b.row || a.threshold - b.threshold);
+    tip.forEach((cell, index) => {
+        cell.threshold = 0.92 + (0.06 * (index + 1)) / tip.length;
     });
 }
 
@@ -84,7 +95,7 @@ function initCanvases(root, maxPixelSize, above1024) {
                 const bottom = Math.round(((cell.row + 1) * canvas.height) / ROWS);
                 return { ...cell, x, y, width: right - x, height: bottom - y };
             });
-            if (photo) delayTowerCover(cells, photo, pixelSize);
+            if (photo) delayTowerCover(cells, photo, canvas, pixelSize);
             draw(progress);
             // Avoid synchronous refresh inside a ResizeObserver callback.
             cancelAnimationFrame(refreshFrame);
