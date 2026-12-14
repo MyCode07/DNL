@@ -5,6 +5,10 @@ body.lang-en {
                 display: block;
             }
         }
+
+        @media (max-width:450px){
+            max-width: 30rem;
+        }
     }
 
     .ceo .ceo-quote {
