@@ -1,13 +1,7 @@
 body.lang-en {
     .criteria h2 {
         @media (max-width:1024px) {
-            span {
-                display: block;
-            }
-        }
-
-        @media (max-width:450px){
-            max-width: 30rem;
+            max-width: 100% !important;
         }
     }
 
