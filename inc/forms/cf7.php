@@ -144,18 +144,6 @@ function frame_cf7_checkbox_rules($schema, $form)
     }
 }
 
-
-// Temporarily show the error popup for both language versions of Leave Contact.
-add_action('wpcf7_before_send_mail', static function ($form, &$abort, $submission) {
-    if (!in_array((int) $form->id(), [9, 220], true)) {
-        return;
-    }
-
-    $abort = true;
-    $submission->set_status('mail_failed');
-    $submission->set_response($form->message('mail_sent_ng'));
-}, 10, 3);
-
 add_filter('wpcf7_mail_components', 'custom_cf7_multiple_recipients', 10, 3);
 function custom_cf7_multiple_recipients($components, $contact_form, $submission)
 {
