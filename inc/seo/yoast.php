@@ -16,6 +16,24 @@ add_filter('wpseo_schema_webpage', static function ($data) {
     return $data;
 });
 
+// Yoast uses the localized site URL for both the organization and its references.
+add_filter('wpseo_schema_graph', 'frame_yoast_organization_id', 10, 2);
+function frame_yoast_organization_id($graph, $context)
+{
+    $localized = $context->site_url . '#organization';
+    $shared = trailingslashit(set_url_scheme(get_option('home'))) . '#organization';
+
+    if ($localized !== $shared) {
+        array_walk_recursive($graph, static function (&$value, $key) use ($localized, $shared) {
+            if ($key === '@id' && $value === $localized) {
+                $value = $shared;
+            }
+        });
+    }
+
+    return $graph;
+}
+
 // Empty values preserve Yoast's data; name, logo and sameAs stay in its UI.
 add_filter('wpseo_schema_organization', 'frame_yoast_organization_data');
 function frame_yoast_organization_data($data)
