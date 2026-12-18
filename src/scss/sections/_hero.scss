@@ -44,8 +44,13 @@
         object-fit: cover;
         object-position: 24.5rem -2rem;
 
+        @media (min-width:1781px) and (min-height:1081px) {
+            object-position: 15.5rem 2rem;
+        }
+
         @media (max-width:1780px) {
-            object-position: 15rem 7rem;
+            // object-position: 15rem 7rem;
+            object-position: 23rem 11rem;
         }
 
         @media (max-width:1640px) {
