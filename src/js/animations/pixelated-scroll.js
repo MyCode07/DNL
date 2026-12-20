@@ -103,10 +103,15 @@ function initCanvases(root, maxPixelSize, above1024) {
         }
 
         resize();
+        const ctaBottom = element.matches('.cta [data-direction="down"]');
+        const earlyCover = () => ctaBottom && matchMedia('(1024px < width < 1780px)').matches;
+        // Start offscreen so the squares cover the tower base as it enters the viewport.
         const trigger = ScrollTrigger.create({
             trigger: element,
-            start: element.dataset.scrollStart || 'top bottom',
-            end: element.dataset.scrollEnd || 'bottom 0%',
+            start:
+                element.dataset.scrollStart ||
+                (() => (earlyCover() ? 'top bottom+=75%' : 'top bottom')),
+            end: element.dataset.scrollEnd || (() => (earlyCover() ? 'bottom 90%' : 'bottom 0%')),
             scrub: true,
             onUpdate: (self) => {
                 progress = self.progress;
@@ -119,7 +124,16 @@ function initCanvases(root, maxPixelSize, above1024) {
         });
         const observer = new ResizeObserver(resize);
         observer.observe(element);
+        // Sections above the CTA can finish reflowing after a breakpoint change.
+        const main = ctaBottom && element.closest('main');
+        const layoutObserver =
+            main &&
+            new ResizeObserver(() => {
+                if (earlyCover()) trigger.refresh();
+            });
+        if (main) layoutObserver.observe(main);
         cleanups.push(() => {
+            if (main) layoutObserver.disconnect();
             observer.disconnect();
             cancelAnimationFrame(refreshFrame);
             trigger.kill();
