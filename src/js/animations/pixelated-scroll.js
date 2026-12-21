@@ -104,13 +104,13 @@ function initCanvases(root, maxPixelSize, above1024) {
 
         resize();
         const ctaBottom = element.matches('.cta [data-direction="down"]');
-        const delayCover = () => ctaBottom && matchMedia('(1024px < width < 1780px)').matches;
+        const earlyCover = () => ctaBottom && matchMedia('(1024px < width < 1780px)').matches;
         // Keep the tower base clear while the CTA is fully in view.
         const trigger = ScrollTrigger.create({
             trigger: element,
             start:
                 element.dataset.scrollStart ||
-                (() => (delayCover() ? 'top bottom-=15%' : 'top bottom')),
+                (() => (earlyCover() ? 'top bottom+=5%' : 'top bottom')),
             end: element.dataset.scrollEnd || 'bottom 0%',
             scrub: true,
             onUpdate: (self) => {
@@ -129,7 +129,7 @@ function initCanvases(root, maxPixelSize, above1024) {
         const layoutObserver =
             main &&
             new ResizeObserver(() => {
-                if (delayCover()) trigger.refresh();
+                if (earlyCover()) trigger.refresh();
             });
         if (main) layoutObserver.observe(main);
         cleanups.push(() => {
