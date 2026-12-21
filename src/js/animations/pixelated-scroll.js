@@ -111,7 +111,7 @@ function initCanvases(root, maxPixelSize, above1024) {
             start:
                 element.dataset.scrollStart ||
                 (() => (earlyCover() ? 'top bottom+=37.5%' : 'top bottom')),
-            end: element.dataset.scrollEnd || (() => (earlyCover() ? 'bottom 90%' : 'bottom 0%')),
+            end: element.dataset.scrollEnd || 'bottom 0%',
             scrub: true,
             onUpdate: (self) => {
                 progress = self.progress;
